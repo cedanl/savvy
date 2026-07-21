@@ -1,0 +1,109 @@
+replicaCount: 1
+image:
+  repository: cr.surf.nl/ceda-savvy/savvy
+  pullPolicy: Always
+  tag: ""
+
+imagePullSecrets:
+  - name: sdp-harbor-credentials
+nameOverride: ""
+fullnameOverride: "fn-savvy"
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  fsGroup: 1000
+  runAsGroup: 1000
+  runAsUser: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  runAsNonRoot: true
+  runAsGroup: 1000
+  runAsUser: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+resources:
+  limits:
+    cpu: 200m
+    memory: 1Gi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+livenessProbe:
+  httpGet:
+    path: /api/health
+    port: 8000
+    initialDelaySeconds: 600
+readinessProbe:
+  httpGet:
+    path: /api/health
+    port: 8000
+    initialDelaySeconds: 15
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3000
+
+monitoring:
+  service:
+    name: http-metrics
+    port: 9000
+
+nodeSelector: {}
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: savvy
+          topologyKey: "kubernetes.io/hostname"
+
+service:
+  web:
+    type: ClusterIP
+    port: 80
+    targetPort: 8000
+
+ingress:
+  web:
+    enabled: true
+    className: "kong"
+    annotations:
+      konghq.com/https-redirect-status-code: "301"
+      konghq.com/strip-path: "false"
+      konghq.com/proxy-timeout: "3600"
+      konghq.com/proxy-read-timeout: "3600"
+      konghq.com/proxy-send-timeout: "3600"
+      konghq.com/proxy-websocket-timeout: "3600"
+    hosts:
+      - host: savvy.test.sdp.surf.nl
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - hosts:
+          - savvy.test.sdp.surf.nl
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+env: []

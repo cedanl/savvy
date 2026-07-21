@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "savvy.web.fullname" . }}
+  labels:
+    {{- include "savvy.web.labels" . | nindent 4 }}
+spec:
+  namespaceSelector:
+    matchNames:
+    - {{ .Release.Namespace }}
+  selector:
+    matchLabels:
+      {{- include "savvy.web.selectorLabels" . | nindent 8 }}
+  endpoints:
+  - port: {{ .Values.monitoring.service.name }}

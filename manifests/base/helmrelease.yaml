@@ -1,0 +1,24 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: savvy
+spec:
+  chart:
+    spec:
+      chart: savvy
+      reconcileStrategy: ChartVersion
+      sourceRef:
+        kind: HelmRepository
+        name: savvy-repo
+      version: ">=0.0.1-0.0,<0.0.2-0-0"
+  driftDetection:
+    mode: enabled
+  install:
+    remediation:
+      retries: -1
+  interval: 1m
+  releaseName: savvy
+  serviceAccountName: tenant-admin
+  valuesFrom:
+    - kind: ConfigMap
+      name: base-config

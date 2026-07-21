@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "savvy.web.fullname" . }}
+  labels:
+    {{- include "savvy.web.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.web.type }}
+  ports:
+    - port: {{ .Values.service.web.port }}
+      targetPort: {{ .Values.service.web.targetPort }}
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "savvy.web.selectorLabels" . | nindent 4 }}

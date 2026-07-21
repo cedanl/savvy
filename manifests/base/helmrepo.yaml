@@ -1,0 +1,4 @@
+apiSource: helm
+helm:
+  repoUrl: https://cr.surf.nl/sdp/ceda-savvy/savvy
+  name: savvy-repo
