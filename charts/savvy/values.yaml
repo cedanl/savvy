@@ -50,11 +50,6 @@ readinessProbe:
     timeoutSeconds: 5
     failureThreshold: 3
 
-monitoring:
-  service:
-    name: http-metrics
-    port: 9000
-
 nodeSelector: {}
 tolerations: []
 
