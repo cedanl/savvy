@@ -59,6 +59,7 @@ include:
 
 variables:
   CHART_PATH: $CI_PROJECT_DIR/charts/savvy
+  CI_PROJECT_NAME: voxpop
 
 stages: [ build, test, package, pre-deploy, release, post-deploy ]
 

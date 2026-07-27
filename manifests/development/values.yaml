@@ -3,10 +3,10 @@ image:
 ingress:
   web:
     hosts:
-      - host: savvy.dev.sdp.surf.nl
+      - host: voxpop.dev.sdp.surf.nl
         paths:
           - path: /
             pathType: Prefix
     tls:
       - hosts:
-          - savvy.dev.sdp.surf.nl
+          - voxpop.dev.sdp.surf.nl

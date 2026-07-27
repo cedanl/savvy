@@ -1,67 +1,33 @@
-https://github.com/user-attachments/assets/048c590c-909c-44b7-855e-a0adbcc0b0fd
+# Voxpop
 
-# Savvy
+CEDA tools platform — hosts multiple small web tools under URL prefixes on SDP.
 
-Local tool for working with SPSS survey files. Load a `.sav` file, explore columns and value labels, configure what to export — all in a browser UI that runs entirely on your machine. No data leaves your machine.
+## Apps
 
-Built on [pyreadstat](https://github.com/Roche/pyreadstat) for SPSS file parsing.
-
-## Usage
-
-### Download a release (recommended for end users)
-
-1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/)
-2. Download the latest `savvy-vX.X.X.tar.gz` from [Releases](https://github.com/cedanl/savvy/releases)
-3. Extract and run:
-
-```bash
-tar -xzf savvy-v0.1.0.tar.gz
-cd savvy
-uv run uvicorn backend.main:app --port 8000
-```
-
-4. Open http://localhost:8000
-
-### From source (developers)
-
-```bash
-git clone https://github.com/cedanl/savvy
-cd savvy
-make install
-make dev
-```
-
-Open http://localhost:5173. If running via devcontainer-cli (plain Docker), run `make url` to get the correct address.
-
-## What it does
-
-After loading a `.sav` file:
-
-- See all columns with their full question labels, detected type, and sample values (chips update live as you change the export mode)
-- Search and filter columns by name or label
-- Toggle columns on/off with select all / deselect all
-- For columns with value labels: choose per column whether to export raw codes (Numbers), readable labels (Text answers), or both
-- For columns with both a question label and a coded name: pick which to use as the CSV header
-- Export to CSV
-
-## API
-
-| Endpoint | Description |
-|---|---|
-| `POST /api/file` | Upload a `.sav` file, returns column metadata |
-| `POST /api/export` | Upload a `.sav` file + JSON manifest, returns CSV |
+| Path | Tool | Description |
+|------|------|-------------|
+| `/regiobijeenkomsten/` | Regiobijeenkomsten | Workshop tool with real-time WebSocket collaboration |
 
 ## Development
 
-Open in a devcontainer for a pre-configured Python 3.13 + Node 22 environment.
-
 ```bash
-make test       # run all tests (backend + frontend)
-make backend    # backend only, port 8000
-make frontend   # frontend only, port 5173
+npm install
+npm start          # http://localhost:8000
 ```
 
-Tests: 19 backend (pytest) + 68 frontend (vitest).
+## Deployment
+
+Deployed to SURF Developer Platform (SDP) via GitLab CI + FluxCD.
+
+- Docker image: `cr.surf.nl/ceda-savvy/voxpop`
+- Helm chart: `charts/savvy/`
+- Manifests: `manifests/{base,development,test}/`
+
+## Adding a new tool
+
+1. Create `apps/<tool-name>/mount.js` exporting a mount function
+2. Import and call it in `server.js`
+3. Add a card to `public/index.html`
 
 ## License
 

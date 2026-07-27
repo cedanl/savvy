@@ -1,6 +1,6 @@
 apiVersion: v2
 name: savvy
-description: A Helm chart for deploying the Savvy SPSS converter
+description: A Helm chart for deploying CEDA Voxpop tools platform
 maintainers:
   - name: "@surf-internal/ceda-team"
 type: application

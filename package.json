@@ -1,0 +1,18 @@
+{
+  "name": "voxpop",
+  "version": "0.0.1",
+  "description": "CEDA Tools Platform — multi-tool hosting under URL prefixes",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "ws": "^8.18.0",
+    "@anthropic-ai/sdk": "^0.39.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

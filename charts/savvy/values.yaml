@@ -1,6 +1,6 @@
 replicaCount: 1
 image:
-  repository: cr.surf.nl/ceda-savvy/savvy
+  repository: cr.surf.nl/ceda-savvy/voxpop
   pullPolicy: Always
   tag: ""
 
@@ -31,24 +31,24 @@ securityContext:
 resources:
   limits:
     cpu: 200m
-    memory: 1Gi
+    memory: 512Mi
   requests:
     cpu: 100m
-    memory: 256Mi
+    memory: 128Mi
 
 livenessProbe:
   httpGet:
-    path: /api/health
+    path: /healthz
     port: 8000
-    initialDelaySeconds: 30
+  initialDelaySeconds: 10
 readinessProbe:
   httpGet:
-    path: /api/health
+    path: /healthz
     port: 8000
-    initialDelaySeconds: 15
-    periodSeconds: 10
-    timeoutSeconds: 5
-    failureThreshold: 3
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
 
 nodeSelector: {}
 tolerations: []
@@ -81,14 +81,14 @@ ingress:
       konghq.com/proxy-send-timeout: "3600"
       konghq.com/proxy-websocket-timeout: "3600"
     hosts:
-      - host: savvy.test.sdp.surf.nl
+      - host: voxpop.test.sdp.surf.nl
         paths:
           - path: /
             pathType: Prefix
     tls:
       - secretName: ""
         hosts:
-          - savvy.test.sdp.surf.nl
+          - voxpop.test.sdp.surf.nl
 
 autoscaling:
   enabled: false
@@ -102,4 +102,6 @@ serviceAccount:
   annotations: {}
   name: ""
 
-env: []
+env:
+  - name: RECAP_DIR
+    value: /data/recaps

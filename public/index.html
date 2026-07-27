@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CEDA Voxpop — Tools Platform</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f5f7fa; color: #1a1a2e; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 2rem; }
+    h1 { font-size: 2rem; margin-bottom: 0.25rem; }
+    .subtitle { color: #666; margin-bottom: 2rem; }
+    .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; max-width: 800px; width: 100%; }
+    .tool { background: #fff; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: transform 0.15s, box-shadow 0.15s; text-decoration: none; color: inherit; }
+    .tool:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+    .tool h2 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+    .tool p { color: #555; font-size: 0.95rem; line-height: 1.4; }
+    .tag { display: inline-block; background: #e8f0fe; color: #1a73e8; font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 4px; margin-top: 0.75rem; }
+    footer { margin-top: auto; padding-top: 3rem; color: #999; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>CEDA Voxpop</h1>
+  <p class="subtitle">Tools platform van het CEDA-team bij SURF</p>
+  <div class="tools">
+    <a class="tool" href="/regiobijeenkomsten/">
+      <h2>Regiobijeenkomsten</h2>
+      <p>Interactieve workshop-tool voor regiobijeenkomsten. Realtime samenwerking met WebSocket, recap-opslag en analyse.</p>
+      <span class="tag">Live</span>
+    </a>
+  </div>
+  <footer>SURF &middot; CEDA</footer>
+</body>
+</html>
