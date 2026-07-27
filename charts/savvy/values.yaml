@@ -40,7 +40,7 @@ livenessProbe:
   httpGet:
     path: /api/health
     port: 8000
-    initialDelaySeconds: 600
+    initialDelaySeconds: 30
 readinessProbe:
   httpGet:
     path: /api/health
@@ -48,7 +48,7 @@ readinessProbe:
     initialDelaySeconds: 15
     periodSeconds: 10
     timeoutSeconds: 5
-    failureThreshold: 3000
+    failureThreshold: 3
 
 monitoring:
   service:
@@ -91,7 +91,8 @@ ingress:
           - path: /
             pathType: Prefix
     tls:
-      - hosts:
+      - secretName: ""
+        hosts:
           - savvy.test.sdp.surf.nl
 
 autoscaling:

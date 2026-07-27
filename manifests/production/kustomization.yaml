@@ -8,3 +8,13 @@ configMapGenerator:
       - values.yaml=values.yaml
 configurations:
   - ../base/kustomizeconfig.yaml
+patches:
+  - target:
+      kind: HelmRelease
+      name: savvy
+    patch: |-
+      - op: add
+        path: /spec/valuesFrom/-
+        value:
+          kind: ConfigMap
+          name: env-config

@@ -2,7 +2,7 @@ workflow:
   rules:
   - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
     variables:
-      ENVIRONMENT_CLUSTER: "development"
+      ENVIRONMENT_CLUSTER: "testing"
   - if: $CI_MERGE_REQUEST_IID
     variables:
       ENVIRONMENT_CLUSTER: "development"
@@ -21,11 +21,11 @@ include:
 - component: $CI_SERVER_FQDN/surf-internal/sdp/components/docker/docker-build@0
   inputs:
     name: docker:docker-build
-    image: $HARBOR_HOST/$HARBOR_PROJECT/$CI_PROJECT_NAME/ceda-savvy
+    image: $HARBOR_HOST/$HARBOR_PROJECT/$CI_PROJECT_NAME
 - component: $CI_SERVER_FQDN/surf-internal/sdp/components/docker/docker-promote@0
   inputs:
     name: docker:docker-promote
-    image: $HARBOR_HOST/$HARBOR_PROJECT/$CI_PROJECT_NAME/ceda-savvy
+    image: $HARBOR_HOST/$HARBOR_PROJECT/$CI_PROJECT_NAME
 - component: $CI_SERVER_FQDN/surf-internal/sdp/components/helm/helm-lint@0
   inputs:
     dir: $CHART_PATH
@@ -64,7 +64,7 @@ stages: [ build, test, package, pre-deploy, release, post-deploy ]
 
 version:generate:
   before_script:
-  - echo "crane tag $HARBOR_HOST/$HARBOR_PROJECT/$CI_PROJECT_NAME/ceda-savvy:$CI_COMMIT_SHORT_SHA $CI_COMMIT_TAG"
+  - echo "crane tag $HARBOR_HOST/$HARBOR_PROJECT/$CI_PROJECT_NAME:$CI_COMMIT_SHORT_SHA $CI_COMMIT_TAG"
   rules:
   - !reference [ .run_on_merge_requests_and_default_branches, rules ]
 
@@ -87,7 +87,9 @@ docker:docker-promote:
   - !reference [ .run_only_on_tags, rules ]
   needs:
   - version:promote
-  after_script: -export BACKEND_IMAGE_DIGEST=$IMAGE_DIGEST
+  after_script:
+    # NOTE: exports in after_script do not propagate to subsequent jobs (logging only)
+    - export BACKEND_IMAGE_DIGEST=$IMAGE_DIGEST
 
 helm:lint:
   rules:
