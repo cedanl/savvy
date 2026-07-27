@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.uv_cache/
+*.egg-info/
+dist/
+
+# Node
+node_modules/
+app/dist/
+
+# Env
+.env
+.env.*
+
+# OS
+.DS_Store
+
+# Playwright
+app/playwright-report/
+app/test-results/
