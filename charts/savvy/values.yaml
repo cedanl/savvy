@@ -40,15 +40,15 @@ livenessProbe:
   httpGet:
     path: /api/health
     port: 8000
-    initialDelaySeconds: 30
+  initialDelaySeconds: 30
 readinessProbe:
   httpGet:
     path: /api/health
     port: 8000
-    initialDelaySeconds: 15
-    periodSeconds: 10
-    timeoutSeconds: 5
-    failureThreshold: 3
+  initialDelaySeconds: 15
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
 
 monitoring:
   service:
@@ -79,6 +79,7 @@ ingress:
     enabled: true
     className: "kong"
     annotations:
+      konghq.com/protocols: "https"
       konghq.com/https-redirect-status-code: "301"
       konghq.com/strip-path: "false"
       konghq.com/proxy-timeout: "3600"

@@ -44,6 +44,9 @@ spec:
             - name: http
               containerPort: {{ .Values.service.web.targetPort }}
               protocol: TCP
+            - name: {{ .Values.monitoring.service.name }}
+              containerPort: {{ .Values.monitoring.service.port }}
+              protocol: TCP
           livenessProbe:
             httpGet:
               path: /api/health
