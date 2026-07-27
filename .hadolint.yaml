@@ -1,0 +1,3 @@
+ignored:
+  - DL3008  # apt pin versions — python:3.13-slim package versions change with base image updates
+  - DL3013  # pip pin versions — uv version managed via uv.lock
