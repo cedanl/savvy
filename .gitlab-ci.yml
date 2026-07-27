@@ -1,0 +1,139 @@
+workflow:
+  rules:
+  - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+    variables:
+      ENVIRONMENT_CLUSTER: "testing"
+  - if: $CI_MERGE_REQUEST_IID
+    variables:
+      ENVIRONMENT_CLUSTER: "development"
+  - if: $CI_COMMIT_TAG
+    variables:
+      ENVIRONMENT_CLUSTER: "staging"
+
+include:
+- component: $CI_SERVER_FQDN/surf-internal/sdp/components/base/base@0
+- component: $CI_SERVER_FQDN/surf-internal/sdp/components/base/security@0
+- component: $CI_SERVER_FQDN/surf-internal/sdp/components/semver/generate-version@0
+- component: $CI_SERVER_FQDN/surf-internal/sdp/components/semver/promote-version@0
+- component: $CI_SERVER_FQDN/surf-internal/sdp/components/docker/docker-lint@0
+  inputs:
+    name: docker:docker-lint
+- component: $CI_SERVER_FQDN/surf-internal/sdp/components/docker/docker-build@0
+  inputs:
+    name: docker:docker-build
+    image: $HARBOR_HOST/$HARBOR_PROJECT/$CI_PROJECT_NAME
+- component: $CI_SERVER_FQDN/surf-internal/sdp/components/docker/docker-promote@0
+  inputs:
+    name: docker:docker-promote
+    image: $HARBOR_HOST/$HARBOR_PROJECT/$CI_PROJECT_NAME
+- component: $CI_SERVER_FQDN/surf-internal/sdp/components/helm/helm-lint@0
+  inputs:
+    dir: $CHART_PATH
+- component: $CI_SERVER_FQDN/surf-internal/sdp/components/helm/helm-package@0
+  inputs:
+    dir: $CHART_PATH
+- component: $CI_SERVER_FQDN/surf-internal/sdp/components/helm/helm-publish@0
+- component: $CI_SERVER_FQDN/surf-internal/sdp/components/helm/helm-promote@0
+  inputs:
+    chart: oci://$HARBOR_HOST/$HARBOR_PROJECT/$[[ inputs.chart_name ]]
+- component: $CI_SERVER_FQDN/surf-internal/sdp/components/helm/helm-publish@0
+  inputs:
+    name: helm:publish-promoted
+- component: $CI_SERVER_FQDN/surf-internal/sdp/components/kubernetes/diff@0
+  inputs:
+    cluster: ${ENVIRONMENT_CLUSTER}
+- component: $CI_SERVER_FQDN/surf-internal/sdp/components/kubernetes/dry-run@0
+  inputs:
+    cluster: ${ENVIRONMENT_CLUSTER}
+- component: $CI_SERVER_FQDN/surf-internal/sdp/components/kubernetes/verify-up@0
+  inputs:
+    cluster: ${ENVIRONMENT_CLUSTER}
+- component: $CI_SERVER_FQDN/surf-internal/sdp/components/kubernetes/verify-up@0
+  inputs:
+    name: kubernetes:verify-up:tag
+    chart_version: $CI_COMMIT_TAG
+    cluster: ${ENVIRONMENT_CLUSTER}
+- component: $CI_SERVER_FQDN/surf-internal/sdp/components/kubernetes/failure@0
+  inputs:
+    cluster: ${ENVIRONMENT_CLUSTER}
+
+variables:
+  CHART_PATH: $CI_PROJECT_DIR/charts/savvy
+
+stages: [ build, test, package, pre-deploy, release, post-deploy ]
+
+version:generate:
+  before_script:
+  - echo "crane tag $HARBOR_HOST/$HARBOR_PROJECT/$CI_PROJECT_NAME:$CI_COMMIT_SHORT_SHA $CI_COMMIT_TAG"
+  rules:
+  - !reference [ .run_on_merge_requests_and_default_branches, rules ]
+
+version:promote:
+  rules:
+  - !reference [ .run_only_on_tags, rules ]
+
+docker:docker-lint:
+  rules:
+  - !reference [ .run_on_merge_requests_and_default_branches, rules ]
+
+docker:docker-build:
+  rules:
+  - !reference [ .run_on_merge_requests_and_default_branches, rules ]
+  needs:
+  - version:generate
+
+docker:docker-promote:
+  rules:
+  - !reference [ .run_only_on_tags, rules ]
+  needs:
+  - version:promote
+  after_script:
+    # NOTE: exports in after_script do not propagate to subsequent jobs (logging only)
+    - export BACKEND_IMAGE_DIGEST=$IMAGE_DIGEST
+
+helm:lint:
+  rules:
+  - !reference [ .run_on_merge_requests_and_default_branches, rules ]
+
+helm:package:
+  rules:
+  - !reference [ .run_on_merge_requests_and_default_branches, rules ]
+
+helm:publish:
+  rules:
+  - !reference [ .run_on_merge_requests_and_default_branches, rules ]
+
+helm:promote:
+  rules:
+  - !reference [ .run_only_on_tags, rules ]
+
+helm:publish-promoted:
+  rules:
+  - !reference [ .run_only_on_tags, rules ]
+
+kubernetes:diff:
+  rules:
+  - !reference [ .run_on_merge_requests_and_default_branches_and_tags, rules ]
+  needs:
+  - job: helm:promote
+    optional: true
+  - job: helm:package
+    optional: true
+
+kubernetes:dry-run:
+  rules:
+  - !reference [ .run_on_merge_requests_and_default_branches_and_tags, rules ]
+  needs:
+  - job: helm:promote
+    optional: true
+  - job: helm:package
+    optional: true
+  - kubernetes:diff
+
+kubernetes:verify-up:
+  rules:
+  - !reference [ .run_on_default_branches, rules ]
+
+kubernetes:verify-up:tag:
+  rules:
+  - !reference [ .run_only_on_tags, rules ]

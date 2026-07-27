@@ -1,0 +1,8 @@
+apiVersion: v2
+name: savvy
+description: A Helm chart for deploying the Savvy SPSS converter
+maintainers:
+  - name: "@surf-internal/ceda-team"
+type: application
+version: 0.1.0
+appVersion: "0.0.1"
