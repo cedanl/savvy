@@ -9,6 +9,7 @@ RUN npm run build
 # Stage 2: Production image
 # hadolint ignore=DL3007
 FROM python:3.13-slim
+WORKDIR /
 RUN apt-get update && \
     apt-get -y upgrade && \
     apt-get install -y --no-install-recommends \
