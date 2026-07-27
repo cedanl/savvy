@@ -2,9 +2,6 @@ image:
   tag: ""
 ingress:
   web:
-    annotations:
-      konghq.com/protocols: "https"
-      konghq.com/https-redirect-status-code: "301"
     hosts:
       - host: savvy.test.sdp.surf.nl
         paths:
